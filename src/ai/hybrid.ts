@@ -106,13 +106,16 @@ export const routingLog: RoutingEvent[] = [];
 /** Summarize a short note — prefers on-device Gemini Nano. */
 export function summarizeNote(text: string): Promise<AiResult> {
   const prompt = `Summarize the following note in at most 3 short sentences. Keep names, dates and numbers exact.\n\nNOTE:\n${text}`;
-  return run("summarize", InferenceMode.PREFER_ON_DEVICE, prompt, wordCount(text));
+  // Explicit inCloudParams model: the SDK's built-in fallback default
+  // (gemini-2.5-flash-lite) was retired for new users (404, seen 2026-11-30);
+  // gemini-3.5-flash-lite is the replacement Google names in that error.
+  return run("summarize", InferenceMode.PREFER_ON_DEVICE, prompt, wordCount(text), "gemini-3.5-flash-lite");
 }
 
 /** Suggest a title + up to 5 tags for a note — prefers on-device. */
 export function suggestTitleAndTags(text: string): Promise<AiResult> {
   const prompt = `Reply with exactly two lines:\nTITLE: <a title of at most 6 words>\nTAGS: <up to 5 comma-separated lowercase tags>\n\nNOTE:\n${text}`;
-  return run("title+tags", InferenceMode.PREFER_ON_DEVICE, prompt, wordCount(text));
+  return run("title+tags", InferenceMode.PREFER_ON_DEVICE, prompt, wordCount(text), "gemini-3.5-flash-lite");
 }
 
 /**
@@ -134,7 +137,9 @@ export function extractActionItems(text: string): Promise<AiResult> {
     InferenceMode.ONLY_IN_CLOUD,
     prompt,
     wordCount(text),
-    "gemini-2.5-flash",
+    // gemini-2.5-flash was retired for new users (404, seen 2026-11-30);
+    // gemini-3.8-flash is the replacement Google names in that error.
+    "gemini-3.8-flash",
   );
 }
 
