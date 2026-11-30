@@ -137,9 +137,13 @@ export function extractActionItems(text: string): Promise<AiResult> {
     InferenceMode.ONLY_IN_CLOUD,
     prompt,
     wordCount(text),
-    // gemini-2.5-flash was retired for new users (404, seen 2026-11-30);
-    // gemini-3.8-flash is the replacement Google names in that error.
-    "gemini-3.8-flash",
+    // Model history (2026-11-30): gemini-2.5-flash was retired for new
+    // users (404); its named replacement gemini-3.8-flash then failed 4x
+    // in a row with 500 "high demand" on the free tier, while
+    // gemini-3.5-flash-lite answered in ~2-5s every time. The cloud route
+    // therefore uses the lite model: the hybrid split here is about
+    // inference MODE (on-device vs ONLY_IN_CLOUD), not model size.
+    "gemini-3.5-flash-lite",
   );
 }
 
